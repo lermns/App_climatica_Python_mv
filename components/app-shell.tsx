@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="p-6">
           <Link href="/dashboard" className="flex items-center gap-2">
             <MeteoLogo className="h-8 w-8 text-foreground" />
-            <span className="text-foreground font-light text-xl tracking-wide">MeteoCity</span>
+            <span className="text-foreground font-light text-xl tracking-wide">Smart  City</span>
           </Link>
         </div>
         
@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="lg:hidden fixed top-0 inset-x-0 h-14 bg-sidebar border-b border-sidebar-border flex items-center justify-between px-4 z-30">
         <Link href="/dashboard" className="flex items-center gap-2">
           <MeteoLogo className="h-6 w-6 text-foreground" />
-          <span className="text-foreground font-light text-lg">MeteoCity</span>
+          <span className="text-foreground font-light text-lg">Smart City</span>
         </Link>
         
         <div className="flex items-center gap-2">

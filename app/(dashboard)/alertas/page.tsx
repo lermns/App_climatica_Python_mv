@@ -9,23 +9,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Empty } from '@/components/ui/empty'
 import { getAlertas, type Alerta } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { AlertTriangle, Thermometer, Wind, Droplets, Filter } from 'lucide-react'
+import { AlertTriangle, Thermometer, Wind, Droplets, Filter, ChevronLeft, ChevronRight, FileSpreadsheet } from 'lucide-react'
 
-const ZONAS = ['', 'Centro', 'Norte', 'Sur', 'Este', 'Oeste', 'Parque Histórico', 'Huerto Urbano']
+const ZONAS = ['Centro', 'Norte', 'Sur', 'Este', 'Oeste', 'Parque Histórico', 'Huerto Urbano']
 const TIPOS = [
-  { value: '', label: 'Todos los tipos' },
+  { value: 'all', label: 'Todos los tipos' },
   { value: 'calor', label: 'Calor' },
   { value: 'viento', label: 'Viento' },
   { value: 'humedad', label: 'Humedad' },
 ]
 
+const ALERTS_PER_PAGE = 6
+
 export default function AlertasPage() {
   const [alertas, setAlertas] = useState<Alerta[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showFilters, setShowFilters] = useState(false)
-  
-  const [zona, setZona] = useState('')
-  const [tipo, setTipo] = useState('')
+  const [page, setPage] = useState(1)
+
+  const [zona, setZona] = useState('all')
+  const [tipo, setTipo] = useState('all')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
 
@@ -37,12 +40,13 @@ export default function AlertasPage() {
     setIsLoading(true)
     try {
       const data = await getAlertas({
-        zona: zona || undefined,
-        tipo: tipo || undefined,
+        zona: zona === 'all' ? undefined : zona,
+        tipo: tipo === 'all' ? undefined : tipo,
         desde: desde || undefined,
         hasta: hasta || undefined
       })
       setAlertas(data)
+      setPage(1)
     } catch (error) {
       console.error('Error loading alertas:', error)
     } finally {
@@ -90,6 +94,13 @@ export default function AlertasPage() {
     }
   }
 
+  // Pagination
+  const totalPages = Math.ceil(alertas.length / ALERTS_PER_PAGE)
+  const paginatedAlertas = alertas.slice(
+    (page - 1) * ALERTS_PER_PAGE,
+    page * ALERTS_PER_PAGE
+  )
+
   return (
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex items-center justify-between">
@@ -104,7 +115,7 @@ export default function AlertasPage() {
           Filtros
         </Button>
       </div>
-      
+
       {/* Filters */}
       {showFilters && (
         <Card className="bg-card border-border">
@@ -117,14 +128,14 @@ export default function AlertasPage() {
                     <SelectValue placeholder="Todas" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todas las zonas</SelectItem>
-                    {ZONAS.filter(z => z).map((z) => (
+                    <SelectItem value="all">Todas las zonas</SelectItem>
+                    {ZONAS.map((z) => (
                       <SelectItem key={z} value={z}>{z}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label className="text-sm text-muted-foreground">Tipo</Label>
                 <Select value={tipo} onValueChange={setTipo}>
@@ -138,7 +149,7 @@ export default function AlertasPage() {
                   </SelectContent>
                 </Select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label className="text-sm text-muted-foreground">Desde</Label>
                 <Input
@@ -148,7 +159,7 @@ export default function AlertasPage() {
                   className="bg-muted border-border text-foreground"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label className="text-sm text-muted-foreground">Hasta</Label>
                 <Input
@@ -158,11 +169,11 @@ export default function AlertasPage() {
                   className="bg-muted border-border text-foreground"
                 />
               </div>
-              
+
               <div className="flex items-end">
                 <Button
                   type="submit"
-                  className="w-full bg-primary text-primary-foreground hover:bg-[#3a5070] transition-colors duration-150"
+                  className="w-full bg-primary text-primary-foreground hover:bg-[#3a5070] transition-colors duration-150 mb-2"
                 >
                   Aplicar
                 </Button>
@@ -171,7 +182,7 @@ export default function AlertasPage() {
           </CardContent>
         </Card>
       )}
-      
+
       {/* Alerts List */}
       {isLoading ? (
         <div className="space-y-4">
@@ -182,63 +193,99 @@ export default function AlertasPage() {
       ) : alertas.length === 0 ? (
         <Card className="bg-card border-border">
           <CardContent className="p-12">
-            <Empty
-              icon={<AlertTriangle className="h-10 w-10 text-muted-foreground" />}
-              title="Sin alertas"
-              description="No hay alertas para los filtros seleccionados"
-            />
+            <div className="flex flex-col items-center justify-center py-8">
+              <FileSpreadsheet className="h-10 w-10 text-muted-foreground mb-4" />
+              <h3 className="text-foreground font-medium mb-2">Sin alertas</h3>
+              <p className="text-muted-foreground text-sm">No hay alertas para los filtros seleccionados</p>
+            </div>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
-          {alertas.map((alerta) => {
-            const styles = getAlertStyles(alerta)
-            
-            return (
-              <Card 
-                key={alerta.id} 
-                className={cn('bg-card border-border border-l-4', styles.border)}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-4">
-                    <div className={cn('mt-0.5', styles.icon)}>
-                      {getAlertIcon(alerta.tipo)}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={cn('px-2 py-0.5 rounded text-xs font-medium', styles.badge)}>
-                          {alerta.nivel === 'alerta' ? 'ALERTA' : 'PRECAUCIÓN'}
-                        </span>
-                        <span className="text-sm text-foreground font-medium">
-                          {alerta.mensaje}
-                        </span>
+        <>
+          <div className="space-y-3">
+            {paginatedAlertas.map((alerta) => {
+              const styles = getAlertStyles(alerta)
+
+              return (
+                <Card
+                  key={alerta.id}
+                  className={cn('bg-card border-border border-l-4', styles.border)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-4">
+                      <div className={cn('mt-0.5', styles.icon)}>
+                        {getAlertIcon(alerta.tipo)}
                       </div>
-                      
-                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                        <span>{alerta.zona}</span>
-                        <span>
-                          {new Date(alerta.fecha).toLocaleDateString('es-ES', { 
-                            day: 'numeric', 
-                            month: 'short',
-                            year: 'numeric'
-                          })}
-                        </span>
-                        <span>
-                          Valor: {alerta.valor}{alerta.tipo === 'calor' ? '°C' : alerta.tipo === 'viento' ? ' km/h' : '%'}
-                        </span>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={cn('px-2 py-0.5 rounded text-xs font-medium', styles.badge)}>
+                            {alerta.nivel === 'alerta' ? 'ALERTA' : 'PRECAUCIÓN'}
+                          </span>
+                          <span className="text-sm text-foreground font-medium">
+                            {alerta.mensaje}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                          <span>{alerta.zona}</span>
+                          <span>
+                            {new Date(alerta.fecha).toLocaleDateString('es-ES', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric'
+                            })}
+                          </span>
+                          <span>
+                            Valor: {alerta.valor}{alerta.tipo === 'calor' ? '°C' : alerta.tipo === 'viento' ? ' km/h' : '%'}
+                          </span>
+                        </div>
                       </div>
+
+                      {!alerta.leida && (
+                        <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0 mt-2" />
+                      )}
                     </div>
-                    
-                    {!alerta.leida && (
-                      <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0 mt-2" />
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2">
+              <p className="text-sm text-muted-foreground">
+                {(page - 1) * ALERTS_PER_PAGE + 1}–{Math.min(page * ALERTS_PER_PAGE, alertas.length)} de {alertas.length} alertas
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="border-foreground/30 text-foreground hover:bg-muted disabled:opacity-50"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="sr-only">Anterior</span>
+                </Button>
+                <span className="text-sm text-muted-foreground px-2">
+                  {page} / {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  className="border-foreground/30 text-foreground hover:bg-muted disabled:opacity-50"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                  <span className="sr-only">Siguiente</span>
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   )

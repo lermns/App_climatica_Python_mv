@@ -7,19 +7,18 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Empty } from '@/components/ui/empty'
 import { getRegistros, type Registro } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Search, Download, FileSpreadsheet } from 'lucide-react'
 
-const ZONAS = ['', 'Centro', 'Norte', 'Sur', 'Este', 'Oeste', 'Parque Histórico', 'Huerto Urbano']
+const ZONAS = ['Centro', 'Norte', 'Sur', 'Este', 'Oeste', 'Parque Histórico', 'Huerto Urbano']
 
 export default function ConsultarZonaPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
   const [registros, setRegistros] = useState<Registro[]>([])
-  
-  const [zona, setZona] = useState('')
+
+  const [zona, setZona] = useState('all')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
 
@@ -27,10 +26,10 @@ export default function ConsultarZonaPage() {
     e.preventDefault()
     setIsLoading(true)
     setHasSearched(true)
-    
+
     try {
       const data = await getRegistros({
-        zona: zona || undefined,
+        zona: zona === 'all' ? undefined : zona,
         desde: desde || undefined,
         hasta: hasta || undefined
       })
@@ -44,7 +43,7 @@ export default function ConsultarZonaPage() {
 
   const exportToCSV = () => {
     if (registros.length === 0) return
-    
+
     const headers = ['Zona', 'Fecha', 'Temperatura (°C)', 'Humedad (%)', 'Viento (km/h)', 'Estado', 'Notas']
     const rows = registros.map(r => [
       r.zona,
@@ -55,23 +54,23 @@ export default function ConsultarZonaPage() {
       r.estado,
       r.notas || ''
     ])
-    
+
     const csvContent = [
       headers.join(','),
       ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
     ].join('\n')
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
-    link.download = `registros_${zona || 'todas'}_${new Date().toISOString().split('T')[0]}.csv`
+    link.download = `registros_${zona === 'all' ? 'todas' : zona}_${new Date().toISOString().split('T')[0]}.csv`
     link.click()
   }
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
       <h1 className="text-xl font-light text-foreground">Consultar por Zona</h1>
-      
+
       {/* Filter Form */}
       <Card className="bg-card border-border">
         <CardContent className="p-6">
@@ -83,14 +82,14 @@ export default function ConsultarZonaPage() {
                   <SelectValue placeholder="Todas las zonas" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todas las zonas</SelectItem>
-                  {ZONAS.filter(z => z).map((z) => (
+                  <SelectItem value="all">Todas las zonas</SelectItem>
+                  {ZONAS.map((z) => (
                     <SelectItem key={z} value={z}>{z}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            
+
             <div className="flex-1 space-y-2">
               <Label className="text-sm text-muted-foreground">Desde</Label>
               <Input
@@ -100,7 +99,7 @@ export default function ConsultarZonaPage() {
                 className="bg-muted border-border text-foreground"
               />
             </div>
-            
+
             <div className="flex-1 space-y-2">
               <Label className="text-sm text-muted-foreground">Hasta</Label>
               <Input
@@ -110,12 +109,12 @@ export default function ConsultarZonaPage() {
                 className="bg-muted border-border text-foreground"
               />
             </div>
-            
+
             <div className="flex items-end">
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="bg-primary text-primary-foreground hover:bg-[#3a5070] transition-colors duration-150"
+                className="bg-primary text-primary-foreground hover:bg-[#3a5070] transition-colors duration-150 mb-2"
               >
                 <Search className="h-4 w-4 mr-2" />
                 Buscar
@@ -124,7 +123,7 @@ export default function ConsultarZonaPage() {
           </form>
         </CardContent>
       </Card>
-      
+
       {/* Results */}
       {hasSearched && (
         <Card className="bg-card border-border">
@@ -136,18 +135,18 @@ export default function ConsultarZonaPage() {
                 ))}
               </div>
             ) : registros.length === 0 ? (
-              <Empty
-                icon={<FileSpreadsheet className="h-10 w-10 text-muted-foreground" />}
-                title="Sin registros"
-                description="No se encontraron registros para esta búsqueda"
-              />
+              <div className="flex flex-col items-center justify-center py-8">
+                <FileSpreadsheet className="h-10 w-10 text-muted-foreground mb-4" />
+                <h3 className="text-foreground font-medium mb-2">Sin registros</h3>
+                <p className="text-muted-foreground text-sm">No se encontraron registros para esta búsqueda</p>
+              </div>
             ) : (
               <>
                 <div className="flex justify-between items-center mb-4">
                   <p className="text-sm text-muted-foreground">
                     {registros.length} registro{registros.length !== 1 ? 's' : ''} encontrado{registros.length !== 1 ? 's' : ''}
                   </p>
-                  <Button
+                  {/* <Button
                     variant="outline"
                     size="sm"
                     onClick={exportToCSV}
@@ -155,24 +154,24 @@ export default function ConsultarZonaPage() {
                   >
                     <Download className="h-4 w-4 mr-2" />
                     Exportar CSV
-                  </Button>
+                  </Button> */}
                 </div>
-                
+
                 <Table>
                   <TableHeader>
                     <TableRow className="border-border hover:bg-transparent">
                       <TableHead className="text-muted-foreground font-normal">Zona</TableHead>
                       <TableHead className="text-muted-foreground font-normal">Fecha</TableHead>
-                      <TableHead className="text-muted-foreground font-normal text-right">Temp °C</TableHead>
-                      <TableHead className="text-muted-foreground font-normal text-right hidden sm:table-cell">Humedad %</TableHead>
-                      <TableHead className="text-muted-foreground font-normal text-right hidden md:table-cell">Viento km/h</TableHead>
+                      <TableHead className="text-muted-foreground font-normal text-center">Temp °C</TableHead>
+                      <TableHead className="text-muted-foreground font-normal text-center hidden sm:table-cell">Humedad %</TableHead>
+                      <TableHead className="text-muted-foreground font-normal text-center hidden md:table-cell">Viento km/h</TableHead>
                       <TableHead className="text-muted-foreground font-normal">Estado</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {registros.map((registro, index) => (
-                      <TableRow 
-                        key={registro.id} 
+                      <TableRow
+                        key={registro.id}
                         className={cn(
                           'border-border',
                           index % 2 === 0 ? 'bg-card' : 'bg-[#1e1e1e]'
@@ -182,9 +181,9 @@ export default function ConsultarZonaPage() {
                         <TableCell className="text-muted-foreground">
                           {new Date(registro.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </TableCell>
-                        <TableCell className="text-foreground text-right">{registro.temperatura}</TableCell>
-                        <TableCell className="text-foreground text-right hidden sm:table-cell">{registro.humedad}</TableCell>
-                        <TableCell className="text-foreground text-right hidden md:table-cell">{registro.viento}</TableCell>
+                        <TableCell className="text-foreground text-center">{registro.temperatura}</TableCell>
+                        <TableCell className="text-foreground text-center hidden sm:table-cell">{registro.humedad}</TableCell>
+                        <TableCell className="text-foreground text-center hidden md:table-cell">{registro.viento}</TableCell>
                         <TableCell>
                           <span
                             className={cn(

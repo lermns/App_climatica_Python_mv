@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'MeteoCity - Sistema de Monitoreo Climático Urbano',
+  title: 'Smart City - Departamento de Resiliencia Urbana',
   description: 'Dashboard profesional para monitoreo de clima en ciudades inteligentes. Registra, consulta y analiza datos meteorológicos en tiempo real.',
   generator: 'v0.app',
   icons: {

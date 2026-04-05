@@ -6,7 +6,7 @@ import { useAuth, AuthProvider } from '@/lib/auth-context'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
 function LoginPageContent() {
@@ -23,7 +23,7 @@ function LoginPageContent() {
   const [registerEmail, setRegisterEmail] = useState('')
   const [registerPassword, setRegisterPassword] = useState('')
   const [registerConfirmPassword, setRegisterConfirmPassword] = useState('')
-  const [registerRole, setRegisterRole] = useState<'Técnico de Zona' | 'Supervisor'>('Técnico de Zona')
+  const [registerRole, setRegisterRole] = useState<'Técnico de Zona'>('Técnico de Zona')
   
   const { login, register, user } = useAuth()
   const router = useRouter()
@@ -91,7 +91,7 @@ function LoginPageContent() {
             <div className="flex justify-center mb-4">
               <MeteoLogo className="h-12 w-12 text-foreground" />
             </div>
-            <h1 className="text-2xl font-light text-foreground tracking-wide">MeteoCity</h1>
+            <h1 className="text-2xl font-light text-foreground tracking-wide">Smart City</h1>
             <p className="text-sm text-muted-foreground mt-1">Sistema de Monitoreo Climático Urbano</p>
           </div>
           
@@ -245,7 +245,7 @@ function LoginPageContent() {
                 />
               </div>
               
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label htmlFor="register-role" className="text-sm text-muted-foreground">
                   Rol
                 </Label>
@@ -258,7 +258,7 @@ function LoginPageContent() {
                     <SelectItem value="Supervisor">Supervisor</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </div> */}
               
               <Button
                 type="submit"

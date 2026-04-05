@@ -40,16 +40,16 @@ export default function HistorialPage() {
 
   // Filter by search term
   const filteredRegistros = searchTerm
-    ? registros.filter(r => 
-        r.zona.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.fecha.includes(searchTerm)
-      )
+    ? registros.filter(r =>
+      r.zona.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.fecha.includes(searchTerm)
+    )
     : registros
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
       <h1 className="text-xl font-light text-foreground">Historial</h1>
-      
+
       {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -61,7 +61,7 @@ export default function HistorialPage() {
           className="bg-muted border-border text-foreground pl-10"
         />
       </div>
-      
+
       {/* Table */}
       <Card className="bg-card border-border">
         <CardContent className="p-6">
@@ -72,11 +72,11 @@ export default function HistorialPage() {
               ))}
             </div>
           ) : filteredRegistros.length === 0 ? (
-            <Empty
-              icon={<FileSpreadsheet className="h-10 w-10 text-muted-foreground" />}
-              title="Sin registros"
-              description="No se encontraron registros"
-            />
+            <div className="flex flex-col items-center justify-center py-8">
+              <FileSpreadsheet className="h-10 w-10 text-muted-foreground mb-4" />
+              <h3 className="text-foreground font-medium mb-2">Sin registros</h3>
+              <p className="text-muted-foreground text-sm">No se encontraron registros</p>
+            </div>
           ) : (
             <>
               <Table>
@@ -84,17 +84,17 @@ export default function HistorialPage() {
                   <TableRow className="border-border hover:bg-transparent">
                     <TableHead className="text-muted-foreground font-normal">Zona</TableHead>
                     <TableHead className="text-muted-foreground font-normal">Fecha</TableHead>
-                    <TableHead className="text-muted-foreground font-normal text-right">Temp °C</TableHead>
-                    <TableHead className="text-muted-foreground font-normal text-right hidden sm:table-cell">Humedad %</TableHead>
-                    <TableHead className="text-muted-foreground font-normal text-right hidden md:table-cell">Viento km/h</TableHead>
+                    <TableHead className="text-muted-foreground font-normal text-center">Temp °C</TableHead>
+                    <TableHead className="text-muted-foreground font-normal text-center hidden sm:table-cell">Humedad %</TableHead>
+                    <TableHead className="text-muted-foreground font-normal text-center hidden md:table-cell">Viento km/h</TableHead>
                     <TableHead className="text-muted-foreground font-normal">Estado</TableHead>
                     <TableHead className="text-muted-foreground font-normal hidden lg:table-cell">Notas</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredRegistros.map((registro, index) => (
-                    <TableRow 
-                      key={registro.id} 
+                    <TableRow
+                      key={registro.id}
                       className={cn(
                         'border-border',
                         index % 2 === 0 ? 'bg-card' : 'bg-[#1e1e1e]'
@@ -102,15 +102,15 @@ export default function HistorialPage() {
                     >
                       <TableCell className="text-foreground">{registro.zona}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        {new Date(registro.fecha).toLocaleDateString('es-ES', { 
-                          day: 'numeric', 
+                        {new Date(registro.fecha).toLocaleDateString('es-ES', {
+                          day: 'numeric',
                           month: 'short',
                           year: 'numeric'
                         })}
                       </TableCell>
-                      <TableCell className="text-foreground text-right">{registro.temperatura}</TableCell>
-                      <TableCell className="text-foreground text-right hidden sm:table-cell">{registro.humedad}</TableCell>
-                      <TableCell className="text-foreground text-right hidden md:table-cell">{registro.viento}</TableCell>
+                      <TableCell className="text-foreground text-center">{registro.temperatura}</TableCell>
+                      <TableCell className="text-foreground text-center hidden sm:table-cell">{registro.humedad}</TableCell>
+                      <TableCell className="text-foreground text-center hidden md:table-cell">{registro.viento}</TableCell>
                       <TableCell>
                         <span
                           className={cn(
@@ -130,13 +130,13 @@ export default function HistorialPage() {
                   ))}
                 </TableBody>
               </Table>
-              
+
               {/* Pagination */}
               <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
                 <p className="text-sm text-muted-foreground">
                   Mostrando {((page - 1) * LIMIT) + 1} - {Math.min(page * LIMIT, total)} de {total}
                 </p>
-                
+
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
@@ -148,11 +148,11 @@ export default function HistorialPage() {
                     <ChevronLeft className="h-4 w-4" />
                     <span className="sr-only">Anterior</span>
                   </Button>
-                  
+
                   <span className="text-sm text-muted-foreground px-2">
                     {page} / {totalPages}
                   </span>
-                  
+
                   <Button
                     variant="outline"
                     size="sm"
